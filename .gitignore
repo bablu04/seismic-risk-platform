@@ -1,0 +1,38 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# dbt
+dbt_project/target/
+dbt_project/dbt_packages/
+dbt_project/logs/
+
+# Spark
+metastore_db/
+derby.log
+spark-warehouse/
+
+# Logs
+logs/
+
+# Data (never commit raw data)
+data/
+
+# Mac
+.DS_Store
+
+# Environment
+.env
+*.env
+
+# Java
+*.class
+*.jar
+jars/
+
+# Docker volumes
+data/minio/
+data/postgres/

@@ -1,0 +1,30 @@
+version: 2
+
+models:
+
+  - name: stg_daily_metrics
+    description: Staging model on gold_daily_metrics with renamed columns and derived fields
+    columns:
+      - name: event_date
+        tests: [not_null, unique]
+      - name: total_events
+        tests: [not_null]
+      - name: avg_magnitude
+        tests: [not_null]
+
+  - name: stg_risk_scores
+    description: Staging model on gold_risk_scores with risk color and rank added
+    columns:
+      - name: event_date
+        tests: [not_null, unique]
+      - name: risk_class
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["low", "moderate", "high", "critical"]
+
+  - name: stg_anomalies
+    description: Staging model on gold_anomalies with human-readable labels
+    columns:
+      - name: event_date
+        tests: [not_null, unique]

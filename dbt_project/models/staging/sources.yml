@@ -1,0 +1,88 @@
+version: 2
+
+sources:
+  - name: seismic_raw
+    description: >
+      Raw Gold tables loaded from Delta Lake (MinIO) into Postgres
+      by the spark_to_postgres.py loader script. These are the
+      source of truth for all dbt models.
+    schema: public
+    tables:
+
+      - name: gold_daily_metrics
+        description: >
+          One row per day. Aggregated earthquake counts and magnitude
+          stats computed by silver_to_gold.py from the Silver Delta table.
+        columns:
+          - name: event_date
+            description: The calendar date of the earthquakes
+            tests:
+              - not_null
+              - unique
+          - name: total_events
+            description: Total earthquake count for the day
+            tests:
+              - not_null
+          - name: avg_magnitude
+            description: Mean magnitude across all events that day
+          - name: max_magnitude
+            description: Strongest earthquake of the day
+          - name: min_magnitude
+            description: Weakest earthquake of the day
+          - name: median_magnitude
+            description: Median magnitude (p50) — more robust than mean
+          - name: stddev_magnitude
+            description: Standard deviation — high value means volatile day
+          - name: avg_depth_km
+            description: Average depth in km (shallow = more surface damage)
+          - name: major_event_count
+            description: Count of earthquakes with magnitude >= 7.0
+          - name: unique_locations
+            description: Number of distinct regions with activity
+          - name: has_major_event
+            description: True if any magnitude >= 7.0 occurred that day
+
+      - name: gold_risk_scores
+        description: >
+          One row per day. Risk scores computed using rolling 7-day
+          window averages and magnitude-based classification.
+        columns:
+          - name: event_date
+            description: The calendar date
+            tests:
+              - not_null
+              - unique
+          - name: risk_class
+            description: Categorical risk level for the day
+            tests:
+              - not_null
+              - accepted_values:
+                  values: ["low", "moderate", "high", "critical"]
+          - name: risk_score
+            description: Numeric risk score 0-100
+            tests:
+              - not_null
+          - name: rolling_7d_avg_magnitude
+            description: Rolling 7-day average magnitude
+          - name: is_surge_day
+            description: True if events > 1.5x the 7-day average
+
+      - name: gold_anomalies
+        description: >
+          One row per day. Z-score based anomaly detection on
+          daily earthquake counts and magnitude spikes.
+        columns:
+          - name: event_date
+            description: The calendar date
+            tests:
+              - not_null
+              - unique
+          - name: z_score
+            description: Standard deviations above mean event count
+          - name: anomaly_type
+            description: Type of anomaly detected
+            tests:
+              - accepted_values:
+                  values: ["count", "magnitude", "both"]
+                  config:
+                    where: "anomaly_type is not null"

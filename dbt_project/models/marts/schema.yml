@@ -1,0 +1,58 @@
+version: 2
+
+models:
+
+  - name: mart_daily_summary
+    description: >
+      Primary mart for the Metabase dashboard. One row per day combining
+      daily metrics, risk scores, and anomaly flags into a single wide table.
+      Powers the trend line, risk heatmap, and anomaly tracker tabs.
+    columns:
+      - name: event_date
+        description: Calendar date of the earthquakes
+        tests:
+          - not_null
+          - unique
+      - name: total_events
+        description: Total earthquake count for the day
+        tests:
+          - not_null
+      - name: risk_class
+        description: Categorical risk level
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["low", "moderate", "high", "critical"]
+      - name: risk_score
+        description: Numeric risk score 0-100
+        tests:
+          - not_null
+      - name: anomaly_type
+        description: Type of anomaly or 'none' for clean days
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["none", "count", "magnitude", "both"]
+
+  - name: mart_seismic_risk
+    description: >
+      Risk-focused mart with week-over-week comparison columns.
+      Powers the Risk Heatmap tab and WoW trend arrows in Metabase.
+    columns:
+      - name: event_date
+        description: Calendar date
+        tests:
+          - not_null
+          - unique
+      - name: risk_class
+        description: Categorical risk level
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["low", "moderate", "high", "critical"]
+      - name: risk_trend
+        description: Whether risk is increasing, decreasing or stable vs last week
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["increasing", "decreasing", "stable"]
